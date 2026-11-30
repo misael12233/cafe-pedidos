@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+reportes/
+.idea/
+.vscode/
+
+# Variables de entorno y seguridad
+.env
+.env.*
+!.env.example
+
+# Archivos temporales
+*.pyc
+*.log
+.coverage
+htmlcov/
