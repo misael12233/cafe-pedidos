@@ -120,3 +120,27 @@ Cómo trabajarla:
    aplica el precio del día. Ejecuta `pytest` hasta que todo pase.
 4. Haz commit, push y abre un pull request. Deja que CI lo pruebe, pide revisión
    e intégralo: CD lo desplegará.
+
+## Organizacion del sprint
+
+Modalidad: trabajo individual (pendiente de autorizacion docente).
+
+### Responsabilidades asumidas
+
+- Integrador (DevOps): GitHub, CI/CD, Render y HU-R6.
+- Desarrollador 1: HU-R4.
+- Desarrollador 2: HU-R5.
+- Calidad y producto (QA/PO): Issues y pruebas de integracion.
+
+### Herramientas
+
+- Python y FastAPI.
+- Pytest.
+- Git y GitHub.
+- GitHub Actions.
+- Docker y Render.
+
+### API en produccion
+
+https://cafe-pedidos-eflh.onrender.com/docs
+
