@@ -183,3 +183,65 @@ def test_r5_pedido_igual_al_valor_del_cupon():
     assert r.descuento == 10_000
     assert r.total == 0
 
+
+# HU-R6: Maximo 10 unidades por producto
+
+def test_r6_diez_unidades_permitidas():
+    r = calculadora.calcular([
+        Item("TINTO", 10)
+    ])
+
+    assert r.subtotal == 30_000
+    assert r.descuento == 0
+    assert r.total == 30_000
+
+
+def test_r6_once_unidades_no_permitidas():
+    with pytest.raises(
+        PedidoInvalido, match="Máximo 10 unidades de TINTO"
+    ):
+        calculadora.calcular([
+            Item("TINTO", 11)
+        ])
+
+
+def test_r6_productos_repetidos_superan_limite():
+    with pytest.raises(
+        PedidoInvalido, match="Máximo 10 unidades de TINTO"
+    ):
+        calculadora.calcular([
+            Item("TINTO", 6),
+            Item("TINTO", 5),
+        ])
+
+
+def test_r6_productos_repetidos_dentro_del_limite():
+    r = calculadora.calcular([
+        Item("TINTO", 6),
+        Item("TINTO", 4),
+    ])
+
+    assert r.subtotal == 30_000
+    assert r.total == 30_000
+
+
+def test_r6_limite_independiente_por_producto():
+    r = calculadora.calcular([
+        Item("TINTO", 10),
+        Item("PANDEBONO", 10),
+    ])
+
+    assert r.subtotal == 65_000
+    assert r.descuento == 6_500
+    assert r.total == 58_500
+
+
+def test_r6_identifica_producto_que_supera_limite():
+    with pytest.raises(
+        PedidoInvalido, match="Máximo 10 unidades de CAPUCHINO"
+    ):
+        calculadora.calcular([
+            Item("CAPUCHINO", 6),
+            Item("TINTO", 2),
+            Item("CAPUCHINO", 5),
+        ])
