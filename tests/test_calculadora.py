@@ -54,3 +54,74 @@ def test_poco_antes_del_umbral_no_hay_descuento():  # R3: 49.500
     assert r.subtotal == 49_500
     assert r.descuento == 0
 
+
+# HU-R4: Promocion del cafe de la casa los martes
+
+MARTES = date(2026, 11, 3)
+
+
+def test_r4_cafe_casa_mitad_de_precio_el_martes():
+    calculadora_martes = CalculadoraPedido(hoy=lambda: MARTES)
+
+    r = calculadora_martes.calcular([
+        Item("CAFE_CASA", 1)
+    ])
+
+    assert r.subtotal == 16_000
+    assert r.descuento == 0
+    assert r.total == 16_000
+
+
+def test_r4_cafe_casa_precio_normal_el_lunes():
+    r = calculadora.calcular([
+        Item("CAFE_CASA", 1)
+    ])
+
+    assert r.subtotal == 32_000
+    assert r.descuento == 0
+    assert r.total == 32_000
+
+
+@pytest.mark.parametrize("codigo,cantidad,esperado", [
+    ("TINTO", 2, 6_000),
+    ("CAPUCHINO", 2, 15_000),
+    ("PANDEBONO", 2, 7_000),
+])
+def test_r4_otros_productos_no_cambian(
+    codigo, cantidad, esperado
+):
+    calculadora_martes = CalculadoraPedido(hoy=lambda: MARTES)
+
+    r = calculadora_martes.calcular([
+        Item(codigo, cantidad)
+    ])
+
+    assert r.subtotal == esperado
+    assert r.descuento == 0
+    assert r.total == esperado
+
+
+def test_r4_descuento_r3_sobre_subtotal_rebajado():
+    calculadora_martes = CalculadoraPedido(hoy=lambda: MARTES)
+
+    r = calculadora_martes.calcular([
+        Item("CAFE_CASA", 2),
+        Item("CAPUCHINO", 2),
+        Item("TINTO", 1),
+    ])
+
+    assert r.subtotal == 50_000
+    assert r.descuento == 5_000
+    assert r.total == 45_000
+
+
+def test_r4_subtotal_rebajado_no_alcanza_umbral():
+    calculadora_martes = CalculadoraPedido(hoy=lambda: MARTES)
+
+    r = calculadora_martes.calcular([
+        Item("CAFE_CASA", 3)
+    ])
+
+    assert r.subtotal == 48_000
+    assert r.descuento == 0
+    assert r.total == 48_000
