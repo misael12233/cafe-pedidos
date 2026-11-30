@@ -125,3 +125,61 @@ def test_r4_subtotal_rebajado_no_alcanza_umbral():
     assert r.subtotal == 48_000
     assert r.descuento == 0
     assert r.total == 48_000
+
+
+# HU-R5: Cupon de descuento CAFE10
+
+def test_r5_cupon_despues_del_descuento_r3():
+    r = calculadora.calcular([
+        Item("CAFE_CASA", 1),
+        Item("CAPUCHINO", 2),
+        Item("TINTO", 1),
+    ], cupon="CAFE10")
+
+    assert r.subtotal == 50_000
+    assert r.descuento == 15_000
+    assert r.total == 35_000
+
+
+def test_r5_total_nunca_negativo():
+    r = calculadora.calcular([
+        Item("TINTO", 2),
+        Item("PANDEBONO", 1),
+    ], cupon="CAFE10")
+
+    assert r.subtotal == 9_500
+    assert r.descuento == 9_500
+    assert r.total == 0
+
+
+def test_r5_cupon_invalido():
+    with pytest.raises(
+        PedidoInvalido, match="Cupón inválido"
+    ):
+        calculadora.calcular([
+            Item("TINTO", 2)
+        ], cupon="ABC")
+
+
+def test_r5_sin_cupon():
+    r = calculadora.calcular([
+        Item("CAFE_CASA", 1),
+        Item("CAPUCHINO", 2),
+        Item("TINTO", 1),
+    ], cupon=None)
+
+    assert r.subtotal == 50_000
+    assert r.descuento == 5_000
+    assert r.total == 45_000
+
+
+def test_r5_pedido_igual_al_valor_del_cupon():
+    r = calculadora.calcular([
+        Item("TINTO", 1),
+        Item("PANDEBONO", 2),
+    ], cupon="CAFE10")
+
+    assert r.subtotal == 10_000
+    assert r.descuento == 10_000
+    assert r.total == 0
+
