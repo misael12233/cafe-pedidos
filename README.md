@@ -1,146 +1,142 @@
-# Café La Montaña · API de pedidos
+﻿# Cafe La Montana - API de pedidos
 
-Proyecto de ejemplo de la clase **Automatización de pruebas y despliegue continuo**.
-Una API en Python (FastAPI) que calcula el total de los pedidos de una cafetería,
-con pruebas automáticas (pytest), integración continua (GitHub Actions) y
-despliegue continuo en Render.
+API REST para la gestion y calculo de pedidos de una
+cafeteria, desarrollada con Python y FastAPI.
 
-Esta es la **versión inicial**: incluye las reglas R1 a R3 con sus pruebas.
-La regla R4 está pendiente: es la historia de usuario que se desarrolla en la
-Parte 5 de la clase (ver «Tu tarea» al final).
+## Objetivo del proyecto
 
-## Reglas de negocio
+Implementar nuevas reglas de negocio mediante pruebas
+automatizadas, control de versiones, integracion continua
+y despliegue continuo.
 
-| Regla | Descripción | Ejemplo |
-| --- | --- | --- |
-| R1 | El total es la suma de precio × cantidad | 2 tintos + 1 pandebono = $9.500 |
-| R2 | Un pedido vacío o con cantidad menor que 1 es inválido | HTTP 400 |
-| R3 | 10% de descuento desde $50.000 | $60.000 → $54.000 |
-| R4 | *Pendiente:* los martes, el café de la casa cuesta la mitad | $32.000 → $16.000 |
+## Tecnologias utilizadas
 
-## Estructura
-
-```text
-cafe-pedidos/
-├── app/
-│   ├── __init__.py
-│   ├── menu.py            productos y precios
-│   ├── calculadora.py     reglas de negocio R1 a R3
-│   └── main.py            API HTTP con FastAPI
-├── tests/
-│   ├── test_calculadora.py   6 pruebas unitarias
-│   └── test_api.py           2 pruebas de integración
-├── .github/workflows/
-│   ├── ci.yml             pruebas en cada pull request
-│   └── cd.yml             pruebas + despliegue en Render tras cada merge a main
-├── Dockerfile
-├── .dockerignore
-├── .gitignore
-├── pyproject.toml         configuración de pytest
-├── requirements.txt       dependencias de producción
-└── requirements-dev.txt   dependencias para desarrollo y pruebas
-```
-
-## Ejecutar en local
-
-Requisitos: Python 3.12 o superior (probado con 3.13).
-
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows (PowerShell): .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-
-pytest                             # 8 passed
-uvicorn app.main:app --reload      # http://localhost:8000/docs
-```
-
-## Endpoints
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| GET | `/api/menu` | Lista de productos |
-| POST | `/api/pedidos/total` | Total de un pedido; cuerpo: `[{"codigo":"TINTO","cantidad":2}]` |
-| GET | `/health` | `{"status":"UP"}`; lo usan Render y el pipeline |
-| GET | `/info` | Commit desplegado (`RENDER_GIT_COMMIT`), o `local` |
-
-```bash
-curl -X POST http://localhost:8000/api/pedidos/total \
-  -H "Content-Type: application/json" \
-  -d '[{"codigo":"TINTO","cantidad":2},{"codigo":"PANDEBONO","cantidad":1}]'
-# {"subtotal":9500,"descuento":0,"total":9500}
-```
-
-## Docker
-
-```bash
-docker build -t cafe-pedidos .
-docker run --rm -p 8000:8000 cafe-pedidos
-```
-
-## Configurar CI/CD (resumen)
-
-1. Sube el proyecto a un repositorio de GitHub y abre un primer pull request para que corra `ci.yml`.
-2. **Settings → Branches**: protege `main` exigiendo pull request y el check `Pruebas`.
-3. En **Render**: New → Web Service → este repositorio, Docker, plan Free,
-   Health Check Path `/health`. Luego **Settings → Auto-Deploy: Off** y copia el **Deploy Hook**.
-4. En GitHub, **Settings → Secrets and variables → Actions**:
-   - Secret `RENDER_DEPLOY_HOOK_URL` = la URL del deploy hook (es un secreto).
-   - Variable `APP_URL` = la URL pública del servicio, sin `/` al final.
-5. Cada merge a `main` corre las pruebas y, si pasan, despliega ese mismo commit y
-   verifica con una prueba de humo que `/info` muestre el commit nuevo.
-
-El paso a paso completo está en el documento de la clase.
-
-## Notas
-
-- Al correr `pytest` puede aparecer un aviso de deprecación del `TestClient`; no afecta el resultado.
-- En el plan Free de Render el servicio se duerme tras 15 minutos sin tráfico y tarda
-  cerca de un minuto en despertar.
-
-## Tu tarea: HU-R4
-
-> Como cliente, quiero que los martes el café de la casa cueste la mitad,
-> para aprovechar la promoción.
-
-Criterios de aceptación:
-
-- El martes (hora de Bogotá) una libra de `CAFE_CASA` cuesta $16.000.
-- Los demás productos no cambian de precio.
-- El descuento de R3 se calcula sobre el subtotal ya rebajado.
-
-Cómo trabajarla:
-
-1. Crea la rama `feature/R4-martes`.
-2. **Primero las pruebas (rojo):** en `tests/test_calculadora.py` crea una
-   calculadora con una fecha fija de martes, por ejemplo
-   `CalculadoraPedido(hoy=lambda: date(2026, 11, 3))`, y escribe al menos una
-   prueba por criterio. Ejecuta `pytest` y comprueba que fallan.
-3. **Luego el código (verde):** en `app/calculadora.py` usa `self.hoy()` para
-   saber qué día es (`date.weekday()` devuelve 0 el lunes y 1 el martes) y
-   aplica el precio del día. Ejecuta `pytest` hasta que todo pase.
-4. Haz commit, push y abre un pull request. Deja que CI lo pruebe, pide revisión
-   e intégralo: CD lo desplegará.
-
-## Organizacion del sprint
-
-Modalidad: trabajo individual (pendiente de autorizacion docente).
-
-### Responsabilidades asumidas
-
-- Integrador (DevOps): GitHub, CI/CD, Render y HU-R6.
-- Desarrollador 1: HU-R4.
-- Desarrollador 2: HU-R5.
-- Calidad y producto (QA/PO): Issues y pruebas de integracion.
-
-### Herramientas
-
-- Python y FastAPI.
+- Python.
+- FastAPI.
 - Pytest.
 - Git y GitHub.
 - GitHub Actions.
-- Docker y Render.
+- Docker.
+- Render.
 
-### API en produccion
+## Historias de usuario
+
+| Regla | Descripcion | Estado |
+|---|---|---|
+| R1 | Calculo del subtotal | Implementada |
+| R2 | Validacion de pedidos | Implementada |
+| R3 | Descuento del 10% | Implementada |
+| R4 | Cafe a mitad de precio los martes | Verificada |
+| R5 | Cupon CAFE10 | Implementada |
+| R6 | Maximo 10 unidades por producto | Implementada |
+
+## Resultados de las pruebas
+
+| Etapa | Pruebas exitosas |
+|---|---:|
+| Proyecto inicial | 8 |
+| HU-R4 | 15 |
+| HU-R5 | 20 |
+| HU-R6 | 26 |
+| Integracion QA/PO | 34 |
+
+Resultados finales:
+
+- 24 pruebas unitarias.
+- 10 pruebas de integracion.
+- 34 pruebas automatizadas exitosas.
+- 8 verificaciones exitosas en produccion.
+
+## Metodologia de desarrollo
+
+Se aplico TDD en las historias R5 y R6, registrando
+primero las pruebas fallidas y posteriormente la
+implementacion de las funcionalidades.
+
+R4 estaba implementada en el proyecto suministrado,
+por lo que se agregaron pruebas de verificacion.
+
+Los cambios fueron incorporados mediante ramas
+independientes y Pull Requests con pruebas obligatorias.
+
+## Integracion y despliegue continuo
+
+GitHub Actions ejecuta las pruebas automatizadas.
+Los cambios integrados en main activan el despliegue
+en Render mediante un Deploy Hook.
+
+La rama main esta protegida y exige pruebas exitosas
+antes de integrar los cambios.
+
+## Instalacion local
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+```
+
+## Ejecutar las pruebas
+
+```powershell
+python -m pytest -v
+```
+
+## Ejecutar la API
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+Documentacion local:
+
+http://127.0.0.1:8000/docs
+
+## API en produccion
 
 https://cafe-pedidos-eflh.onrender.com/docs
 
+## Endpoints
+
+| Metodo | Ruta |
+|---|---|
+| GET | /api/menu |
+| POST | /api/pedidos/total |
+| GET | /health |
+| GET | /info |
+
+## Organizacion del sprint
+
+Modalidad de desarrollo: individual.
+
+Responsabilidades asumidas:
+
+- Integrador DevOps.
+- Desarrollador HU-R4.
+- Desarrollador HU-R5.
+- Desarrollador HU-R6.
+- Calidad y producto QA/PO.
+
+## Adaptaciones y limitaciones
+
+Debido al desarrollo individual, no se realizaron
+revisiones independientes entre integrantes.
+
+Las historias se integraron secuencialmente y no
+se presentaron conflictos de merge.
+
+Las pruebas de integracion se incorporaron despues
+de integrar las tres historias.
+
+La adaptacion de la actividad grupal queda sujeta
+a la aprobacion del docente.
+
+## Version objetivo
+
+v1.1.0
+
+## Autor
+
+Misael Segundo Iguaran Epieyu
+
+Proyecto academico de desarrollo de software.
