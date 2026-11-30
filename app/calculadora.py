@@ -12,6 +12,7 @@ MARTES = 1
 
 CUPON_VALIDO = "CAFE10"
 DESCUENTO_CUPON = 10_000
+MAX_UNIDADES_PRODUCTO = 10
 
 
 class PedidoInvalido(Exception):
@@ -51,6 +52,7 @@ class CalculadoraPedido:
             raise PedidoInvalido("El pedido no tiene productos")
 
         subtotal = 0
+        cantidades: dict[str, int] = {}
 
         for item in items:
 
@@ -64,6 +66,17 @@ class CalculadoraPedido:
             if producto is None:
                 raise PedidoInvalido(
                     f"No existe el producto {item.codigo}"
+                )
+
+            # R6: Maximo 10 unidades por producto
+            cantidades[producto.codigo] = (
+                cantidades.get(producto.codigo, 0)
+                + item.cantidad
+            )
+
+            if cantidades[producto.codigo] > MAX_UNIDADES_PRODUCTO:
+                raise PedidoInvalido(
+                    f"Máximo 10 unidades de {producto.codigo}"
                 )
 
             # R1 y R4: Calculo del subtotal
